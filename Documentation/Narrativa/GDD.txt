@@ -1,0 +1,221 @@
+
+GDD — Sun Of Midnight.
+Autor(es): Rafael Bernal, Rafael Grisolia, Rafael Montes, Juliany Tineu, Yan dos Santos, Sophya Carneiro e Enzo Dulapci.
+Data:
+Plataformas-alvo: Pc
+Engine: Unity
+
+1. Visão Geral
+1.1 Descrição Resumida
+Ideia em uma frase: Um jogo plataforma 3D que possui uma base narrativa e exploratória, onde o jogador precisa solucionar problemas para conquistar o seu objetivo. O jogo se passa em um reino fictício inspirado no universo com características medievais e culturais, onde protagonista Sol, o dono do reino de Lactarys, acaba caindo em uma armadilha de um ser desconhecido, o qual capturou o seu grande amor a Lua, desesperado ele saí de seu trono e perde parte do controle do seu reino, os pequenos reinos acabam sendo afetados e prestes a se desmoronar. O papel do Sol é ajudar os reinos mais prejudicados e através de diálogos com os pequenos reinos, encontrar a Lua e o responsável por todo esse caos.
+Gênero / Subgênero:  Um jogo plataforma side-scrolling com exploração, história linear, aventura e foco narrativo.
+Proposta de Valor (USP): 
+Unir astronomia, mitologias e criatividade para ensinar conceitos sobre o universo de forma divertida e acessível. A mitologia será utilizada para dar personalidade e identidade aos corpos celestes, criando uma experiência imaginativa sem deixar de apresentar conhecimentos científicos. Além disso, o jogo busca trabalhar valores sociais como inclusão, empatia, respeito, cooperação e diálogo, incentivando o jogador e compreender as diferenças, resolver conflitos e valorizar a comunicação.
+1.2 Público-Alvo
+Perfil do jogador: A partir de 14 anos.
+Plataformas e hábitos: Pessoas que preferem jogar no computador e celular. Players que gostam de resolver puzzles, explorar lugares diferentes e se aprofundar em uma boa narrativa.
+Referências de gosto:  God Of War, Doki Doki e Filmes mitológicos. 
+Acessibilidade desejada: Garantir o entendimento de jogadores surdos ou que preferem jogar no mudo, adaptar o jogo para  pessoas com diferentes tipos daltonismo e função de aumentar e diminuir tamanho das fontes e letras para pessoas que têm dificuldade de enxergar.
+
+2. Conceito Criativo
+2.1 Pilares de Design
+Lista de 3 a 5 pilares que guiam todas as decisões do jogo.
+Fases divididas entre puzzles, diálogos e combate: O jogo é dividido em diferentes tipos de mecânicas, ao invés se se prender a apenas um gênero, cada fase explora um pouco sobre solucionar problemas, se defender, desvendar a história e interagir com NPC´s.
+Progressão narrativa: O jogador participa da história, ou seja, ele vai descobrindo com o decorrer do jogo, partes da história e pistas sobre o mistério.
+Aprendizado acadêmico e social: O jogo possuirá narrativa e conceitos inspirados em pesquisas reais sobre a astronomia e o convívio social entre pessoas.
+Criatividade e reflexões: O jogo gera grande impacto no contexto de se tornar uma pessoas melhor onde se explora questões como ética, respeito, diversidade, responsabilidade, empatia, perdão e resolução de problemas. 
+2.2 Temas e Narrativa
+Premissa: O protagonista nomeado de Sol, é o grande líder do Reino de Lactarys, conhecido por ser a maior fonte de poder e vida de um reino grande onde habitam pequenos reinados. Em uma noite de eclipse, o grande amor do Sol a Lua desapareceu misteriosamente. O Sol desesperado com a situação desceu do seu trono e a consequência dessa ação foi o início de uma grande destruição dos pequenos reinos. Tudo isso foi causado por um ser excluído do Universo, um ser sombrio, vazio e sozinho, porém, fortemente poderoso. Conhecido por Buraco Negro. Contudo, a missão do Sol é encontrar a Lua, ajudar os reinos mais afetados e descobrir todo o contexto por trás, incluindo a identidade do inimigo e possíveis traidores.
+Forma de narrativa: Contada através dos cenários, diálogos, inimigos significativos e cutscenes.
+Temas / Metáforas: , Aventura, lógica, mistério, diálogos e aprendizados.
+
+3. Gameplay
+3.1 Core Gameplay Loop
+Momento a momento: Exploração pelo mapa - resolução de puzzles- desbloquear pistas e partes da história -  nova área com novos seres.
+Loop de fase/partida: Exploração de mapa - matar monstros e resolver puzzles - coletar itens - derrotar os bosses - recuperar os fragmentos de memória - passar para o próximo mapa
+
+3.2 OCR – Objective, Challenge e Reward
+Objective
+Passar uma mensagem para pessoas que se encontram em estágios de ansiedade e de auto-descoberta, proporcionando a elas uma jornada que além de entreter, poderá auxiliar indiretamente e suas respectivas dificuldades.
+Challenge
+Monstros criados a partir das inseguranças e sentimentos negativos do personagem principal, a cada nível subsequente a dificuldade do jogo irá aumentar representando o quão difícil é se aceitar, além de um contador de tempo que mostra quanto tempo o jogador demorou para terminar as fases
+Reward
+Progressão narrativa, mudanças de equipamento e recompensas através de amuletos e upgrades que ele encontrará ao longo da jornada
+
+3.3 3Cs – Camera, Character e Control
+Câmera
+Gráficos 2D plataforma com side-scroll, parecido com celeste ou mario
+Personagem
+A velocidade, dano e resistência do personagem mudam de acordo com a escolha da arma principal. O Caçador é mais ágil e ataca a distância. O Cavaleiro ataca de perto e é mais resistente. O mago utiliza magias de longa distância ou perto, mas tem menos vida.
+O personagem principal não possui memórias de seu passado e nem mesmo lembra de seu nome
+A perda de suas memórias foi causada por ele mesmo, pois o mesmo se libertou de partes de si mesmo que considerava desnecessárias e por fim acabou perdendo duas memórias no processo
+Conforme o tempo for passando ele irá se recobrar de seu passado, lembrando que aquele universo foi criado por ele mesmo, e cada uma das criaturas e seres que vivem neste mundo na realidade são ele ou faziam parte dele
+Controles
+O jogo será inicialmente para PC, portanto os controles são feitos para o teclado
+W (para cima), S (agacha), A (anda para esquerda), D (anda para direita), barra de espaço (pula), botão esquerdo do mouse (ataca)
+
+4. Regras e Estrutura do Jogo
+4.1 Habilidades Exigidas
+Reflexos básicos para combate, pulo e desviar de ataques. 
+Raciocínio para lidar com diferentes mecânicas de combates, principalmente com bosses, além de alguns puzzles que estarão espalhados pelo mapa. 
+Por fim será necessário um pouco de estratégia, não só pelos fatores listados anteriormente mas também pelo fato de que armas iniciais funcionam de formas diferentes e os upgrades coletados ao longo do jogo proporcionam diferentes tipos de status para o jogador.
+4.2 Experiência Desejada
+Uma sensação de dificuldade conforme o jogo for avançando, além de um sentimento de autoconhecimento e reflexão sobre suas próprias emoções e significados.
+4.3 Motivações do Jogador
+Intrínsecas: Combates difíceis de serem superados, além de uma progressão narrativa que fará com que o jogador descubra mais sobre o protagonista sem memórias
+Extrínsecas:O jogador irá desbloquear novas habilidades e poderá ver suas pontuações ao final de cada fase
+
+5. Fluxo e Progressão
+5.1 Mecânicas Auxiliares e Modificadores
+Mudanças de cenários, criaturas e música
+Cutscenes que mostram um pouco mais sobre a história do jogo
+Obstáculos, puzzles e easter eggs que completam a história e narrativa do jogo
+5.2 Recompensas
+Progressão narrativa da história, desbloqueando as memórias do personagem principal
+Amuletos e upgrades que amplificam seus poderes
+Cada final de fase haverá um contador de quantas criaturas foram mortas, quanto tempo demorou para acabar a fase, podendo ganhar achievements por certos feitos em certas quantidades ou tempo limite. 
+5.3 Inimigos e Desafios
+Os monstros bases estarão lá para serem obstáculos menores conforme a fase for avançando, sua dificuldade varia dependendo da fase, momento ou intenção
+Os bosses terão mecânicas próprias e irão representar emoções negativas das quais o protagonista quis se livrar. Serão o motivo dele ter perdido as memórias, e portanto proporcionam não só um desafio mecânico como também metafórico
+Alguns puzzles estarão espalhados pelo mapa podendo ter como recompensas alguns amuletos mais fortes. Alguns serão obrigatórios e outros não.
+5.4 Tipo de Fluxo
+Fluxo linear narrativo, com começo, meio e fim, contando como o protagonista perdeu suas memórias, o porquê de estar preso neste e até mesmo o motivo das criaturas e seres que habitam aquele mundo existirem
+
+6. Mecânicas
+6.1 Mecânica Principal
+Exploração e combates frequentes contra criaturas que estarão no caminho do protagonista
+Coleta de Upgrades e amuletos espalhados pelo mapa
+Cutscenes com histórias sobre o mundo e o protagonista, elas acontecem toda vez que ele recupera um de seus fragmentos de memórias
+6.2 Regras do Jogo
+Cada fase possuirá inimigos próprios e dificuldades cada vez mais difíceis conforme ele for progredindo
+Progresso narrativo, a cada final de fase ele descobrirá um pouco mais da história
+A coleta de alguns amuletos será uma recompensa obrigatória para a progressão de fases
+6.3 Parâmetros
+Velocidade, dano, defesa e pulo de cada classe (mago, cavaleiro, caçador)
+Dano e ataque de cada criatura no mapa
+
+7. Personagens
+7.1 Player
+Nome: (O nome será colocado pelo jogador, já que o mesmo não se lembra do próprio)
+Tipo: Player
+História: O protagonista desperta em uma floresta desconhecida. Ele não se lembra de seu nome, de seu passado ou do motivo de estar ali. Enquanto tenta se levantar, um ser misterioso surge entre as sombras da floresta. A figura o acolhe em meio ao caos, cuida de seus ferimentos e o observa com um olhar enigmático. Após ajudá-lo, a entidade apresenta três armas mágicas. Cada uma pulsa com uma energia distinta, como se estivesse conectada a um fragmento esquecido da alma do protagonista. Ele poderá escolher apenas uma. Após selecionar a arma, o protagonista sente algo dentro de si uma inquietação. Ele precisa sair daquele local. Precisa descobrir quem é. Precisa recuperar suas memórias. Sua jornada começa em busca de identidade, verdade e propósito.
+Mecânicas: O jogador escolhe uma entre três classes principais. A escolha é permanente durante a campanha.
+Caçador: Ágil e estratégico, foco em ataques à distância
+Arma: Arco
+Recurso: Barra de Estamina
+Habilidade Exclusiva — Arcada Rápida: Dispara três flechas em alta velocidade com extrema precisão.
+Cavaleiro: Combate direto e resistência
+Arma: Espada
+Recurso: Barra de Estamina
+Habilidade Exclusiva — Escudo: Ergue um escudo que bloqueia ataques físicos e projéteis.
+Mago: Alto dano mágico e controle de área
+Arma: Grimório
+Recurso: Barra de Magia
+Habilidade Exclusiva — Magia Carregada: Canaliza energia no grimório para liberar uma magia poderosa e destrutiva.
+Guerreiro e Caçador: utilizam a Barra de Estamina, que limita corrida, ataques e habilidades.
+Mago: utiliza Barra de Magia, consumida ao lançar feitiços e habilidades especiais.
+Dash (Todas as classes): Uma investida rápida para frente. Durante a execução, o personagem se torna temporariamente invencível. 
+Double Jump (Todas as classes): Permite realizar um segundo salto no ar, alcançando áreas antes inacessíveis.
+Upgrades:
+Sabor energético: Ao receber dano, o personagem ganha 50% de velocidade de movimento e ataque por 2 segundos.
+Vampirismo: Parte do dano causado aos inimigos retorna como vida.
+Síntese do campeão: 15% do dano causado gera recuperação parcial de recurso (stamina ou magia).
+Ganância de Midas: Aumenta em 50% o ganho de ouro.
+Indomável: Reduz em 15% o tempo de recarga das habilidades.
+Botas de Hermes: Aumenta significativamente a velocidade de movimento.
+
+7.2 Inimigos
+Nome: Hydra Vine (Insatisfação / Movimento Constante / Progresso Forçado)
+Tipo: Inimigo/ Boss
+Mecânicas: A Hydra Vine é extremamente grande e possui três cabeças, cada uma participando dos ataques. Seus golpes exigem adaptação constante do jogador.
+Primeiro Ataque — Investida Tripla: Cada cabeça avança separadamente para tentar morder o jogador. As investidas acontecem uma de cada vez. O ataque é rápido no avanço. Porém, a cabeça demora alguns segundos para recuar
+Janela de oportunidade: Quando uma cabeça fica cravada no chão ou demora para recuar, o jogador pode atacar.
+Como evitar: Movimentar-se lateralmente. Manter distância. Aproveitar o tempo de recuperação para contra-atacar. Esse ataque reforça a ideia de progresso: ela sempre avança.
+Segundo Ataque — Dilúvio Venenoso: A Hydra utiliza veneno de formas diferentes, forçando o jogador a sair da zona de conforto.
+Variações do ataque:
+Jato frontal direto
+Pode atingir na altura média ou baixa
+O jogador deve pular ou abaixar, dependendo da altura
+Chuva venenosa aérea
+A criatura dispara veneno por cima da arena
+O veneno cai cobrindo parte do mapa. Nesse caso, o jogador é obrigado a avançar ou recuar rapidamente para uma área segura. Esse ataque simboliza a desestagnação: ficar parado significa ser atingido.
+Terceiro Ataque — Cauda Devastadora: A Hydra usa sua enorme cauda de duas maneiras:
+Golpe direto horizontal
+Ataque rápido e pesado
+O jogador deve abaixar-se ou pular, dependendo da altura
+Impacto no solo
+A cauda bate no chão
+Cria uma onda de choque que percorre a arena
+Como evitar: O jogador deve pular no momento certo para evitar a onda de choque.
+
+Nome: Besta de Cristal (Medo/ Proteção/ Adaptação)
+Tipo: Inimigo/ Boss
+Mecânicas:
+Primeiro Ataque — Impacto Cristalino: A Besta ergue suas patas pesadas e as golpeia contra o solo. Cristais afiados emergem do chão em direção ao jogador.
+Como evitar: O jogador deve pular no momento certo para não ser atingido pelos cristais que surgem do chão.
+Segundo Ataque — Fúria Flamejante: Enfurecida, a criatura recua levemente e começa a lançar bolas de fogo em sequência na direção do jogador.
+Como evitar: O jogador deve usar o dash para frente ou para trás para desviar dos projéteis.
+Terceiro Ataque — Sopro Devastador: Consumida pela raiva, a Besta libera um poderoso lança-chamas contínuo na direção do jogador.
+Como evitar: O jogador deve abaixar-se ou pular sobre o ataque, dependendo da altura do jato de fogo.
+
+Nome: Arlequim do Caos (Solidão / Loucura / Corrupção)
+Tipo: Inimigo/ Boss
+Mecânicas: 
+Primeiro Ataque — Dança das Lâminas:O Arlequim começa a saltar pelo cenário de forma imprevisível, lançando facas tanto na direção do jogador quanto no chão. As lâminas ficam cravadas temporariamente na arena, criando obstáculos.
+Como evitar: O jogador precisará pular para evitar facas baixas. Abaixar-se para desviar de facas altas. Mover-se para frente e para trás constantemente. Esse ataque exige movimentação contínua, simulando uma “dança” mortal.
+ Segundo Ataque — Lembrança do Rei: O Arlequim para por um instante e segura a antiga espada do rei. Ele executa golpes rápidos que podem ser: Corte frontal horizontal. Corte lateral ou diagonal
+Como evitar: Abaixar-se para golpes altos. Pular para golpes baixos ou variações. Esse ataque é mais direto e agressivo, mostrando a ligação dele com seu passado.
+Terceiro Ataque — Lamento Sombrio: De repente, o sorriso desaparece. Seu rosto assume uma expressão triste e vazia. A energia da magia negra começa a envolver seu corpo, e ele passa a lançar bolas de fogo de energia sombria em sequência.
+Como evitar: O jogador deve usar o dash no momento certo para atravessar os projéteis e evitar o dano. Esse momento simboliza a solidão por trás da loucura — o riso era apenas uma máscara.
+
+Nome: Guerreiro do Ódio (Ódio / Orgulho / Ambição Corrompida)
+Tipo: Inimigo/ Boss
+Mecânicas: O Guerreiro do Ódio é agressivo e direto. Seus ataques são poderosos e exigem reação rápida.
+Primeiro Ataque — Estocadas Implacáveis: Ele utiliza sua longa lança para realizar múltiplas estocadas rápidas em sequência. O alcance é alto e o dano é severo.
+Como evitar: O jogador deve andar para trás ou manter distância. Permanecer muito perto pode resultar em dano consecutivo. Esse ataque representa sua disciplina de guerreiro experiente.
+Segundo Ataque — Investida Brutal: O centauro recua brevemente e então avança em alta velocidade com a lança apontada para frente. É um ataque linear, agressivo e difícil de reagir se o jogador estiver despreparado.
+Como evitar: O jogador deve pular no momento certo para evitar a investida. Esse golpe simboliza sua impulsividade e ódio descontrolado.
+Terceiro Ataque — Julgamento do Machado: Em meio ao campo de batalha há um enorme machado fincado no chão. Durante a luta, ele pode agarrar essa arma e realizar um poderoso golpe vertical de cima para baixo. O impacto atinge uma grande área à sua frente.
+Como evitar: O jogador deve correr rapidamente para fora da área de impacto. Esse é seu ataque mais pesado, demonstrando o ápice de sua força monstruosa.
+
+8. Itens
+Nome: Poção de vida
+Benefícios: Uma cura de vida que recupera 50 de HP por poção (Todas as classes)
+Duração / Limitação: Instantâneo, assim que terminar de consumir ela recupera a vida do jogador 
+
+9. Interface e Controles
+9.1 Controles
+Imagens contemplativas minimalistas e cutscenes um pouco mais elaboradas e trabalhadas para dar uma narração mais aprofundada
+9.2 Feedback Visual e Sonoro
+Design 2D clássico tanto para cenário quanto para personagens
+Cada nova fase irá representar um novo desafio e uma sensação cada vez mais sombria
+O trilha sonora irá representar o estado emocional e sentimento que a fase que passar
+
+10. Referências
+Jogos como DeadCells, Hollow Knight, Celeste que possuem uma ambientação que proporcionam desafios e uma narrativa envolvente com jogador
+
+Dragon Quest: Your Story é um filme com uma narrativa cativante com um universo fantasioso que gera várias ideias para a criação de mundo e universo em que o jogo se passa 
+
+
+3) Complementos que Recomendo (opcional, mas profissional)
+Esses não estavam no seu GDD, mas recomendo fortemente:
+🔹 Escopo Técnico
+Serão dividas 5 fases ao todo, floresta, caverna, masmorra, ruínas do castelo e topo do castelo
+Sistemas principais: Mecânicas de pulo e combate, além da narrativa e história com diálogos entre os personagens  
+O que não será feito (anti-escopo)
+🔹 MVP (Minimum Viable Product)
+Nos primeiros minutos de gameplay, o jogador terá um vislumbre da lore inicial do jogo, fazendo assim com que ele se sinta emergido na história. Além disso, ele já terá acesso às primeiras fases do game nas quais apresentarão desafios de dificuldade fácil a mediana, assim treinando os jogador para o que vem pela frente. 
+🔹 Riscos e Limitações
+Pouco investimento e equipamentos de trabalho básicos.
+Prazo curto de criação.
+Poucos membros na equipe.
+🔹 Métricas de Sucesso
+Em média de 10 a 25 minutos por sessão.
+Retenção média:
+Dia 1- 25% a 30%
+Dia 7- 6% a 12%
+Dia 30- 2% a 6%
+O jogador pode se cansar com algumas repetições de mecânica e se frustrar com desafios que podem ser de difícil conquista.
+
+
+

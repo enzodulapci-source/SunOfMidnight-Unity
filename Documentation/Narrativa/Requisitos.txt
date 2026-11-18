@@ -1,0 +1,167 @@
+LEVANTAMENTO DE REQUISITOS – SUN OF MIDNIGHT.
+
+31 de julho de 2026 
+
+1. Visão Geral do Projeto 
+
+Nome: Sun of Midnight.
+
+Gênero: Fantasia / Lógica / Exploração
+
+Plataforma: PC (Windows – Unity 6) 
+
+Público-alvo: Jogadores a partir de 14 anos interessados em astronomia, mitologias e reflexões sobre personalidades diferentes. 
+
+Resumo: Sun of Midnight é um jogo narrativo e de aventura em terceira pessoa. O jogador controla o personagem principal, o sol, e tem o objetivo de resgatar a lua. O foco principal está na exploração do mundo e aprendizado sobre astronomia.
+
+2. Contexto do Projeto 
+
+O projeto se passa no reino de Lactarys, um universo criado após o primeiro Eclipse Absoluto entre o Sol e a Lua. Desse encontro nasceram os planetas, as estrelas e toda a vida do reino.
+
+Durante séculos, os planetas mantiveram o equilíbrio do universo por meio de um ritual de alinhamento. Porém, o Buraco Negro manipulou parte dos planetas, iniciando a Guerra do Eclipse e capturando a Lua.
+
+O jogador controla o Sol em sua jornada para restaurar a paz em Lactarys. Para alcançar o Buraco Negro, será necessário visitar cidades localizadas dentro dos planetas, resolver problemas e desafios relacionados às características de cada planeta e recuperar a confiança dos aliados antes do confronto final.
+
+3. Mecânicas Principais 
+
+1. Movimentação básica do jogador (se mover, andar e pular).
+
+2. Evolução de habilidades. 
+
+3. Sistema de barra. 
+
+4. Completar puzzles.
+
+5. Receber missões e recompensas.
+
+6. Exploração de mapas 3D. 
+
+7. Ataques utilizando poderes.
+
+8. Receber e concluir missões. 
+
+9. Combate em diálogo.
+
+10. Empurrar e mover objetos.
+
+11. Progressão narrativa integrada aos NPC's.
+
+4. Requisitos Funcionais 
+
+12. RF01 – O jogador deve conseguir andar, correr e pular. 
+
+13. RF02 – O sistema deve permitir defesa utilizando poderes.
+
+14. RF03 – O jogador deve receber dano dos inimigos.
+
+15. RF04 – O sistema deve validar a passagem do jogador por checkpoints.
+
+16. RF05 – Os inimigos devem possuir inteligência básica de diálogo e ataque. 
+
+17. RF06 – O sistema deve permitir interação com NPCs. 
+
+18. RF07 – O sistema deve registrar a conclusão de missões. 
+
+19. RF08 – O jogo deve possuir sistema de puzzles para liberar novas áreas. 
+
+20. RF09 – O sistema deve desbloquear novos planetas conforme a progressão. 
+
+21. RF10 – O sistema deve apresentar diálogos importantes durante a história.
+
+22. RF11 – O sistema deve controlar a vida do jogador. 
+
+23. RF12 – O jogo deve possuir interface contendo indicadores e informações relevantes.
+
+24. RF13 – O sistema deve controlar a vida dos inimigos. 
+
+25. RF14 – O sistema deve controlar as falas dos NPC 's. 
+
+5. Requisitos Não Funcionais 
+
+27. RNF01 – O jogo deve manter desempenho mínimo de 60 FPS em hardware intermediário 
+
+28. RNF02 – Os controles devem responder rapidamente aos comandos do jogador. 
+
+29. RNF03 – O tempo de carregamento entre fases deve ser otimizado 
+
+30. RNF04 – A interface deve ser clara e intuitiva 
+
+31. RNF05 – O projeto deve possuir consistência visual no estilo Low Poly semi-realista 
+
+32. RNF06 – Os efeitos sonoros devem contribuir para a imersão do jogador 
+
+33. RNF07 – O jogo deve possuir compatibilidade com teclado e mouse 
+
+34. RNF08 – O sistema deve manter organização modular do projeto na Unity 
+
+35. RNF09 – O código-fonte deve seguir boas práticas de programação e versionamento 
+
+36. RNF10 – O jogo deve equilibrar acessibilidade e características realistas de direção 
+
+6. Sistemas do Jogo 
+
+Os principais sistemas incluem: 
+- Sistema de movimentação em terceira pessoa.
+- Sistema de combate.
+- Sistema de habilidades.
+- Sistema de NPCs e diálogos.
+- Sistema de missões.
+- Sistema de puzzles.
+- Sistema de progressão entre planetas.
+- Sistema de checkpoints.
+- Sistema de áudio.
+- Sistema de inimigos.
+- Sistema de coleta de itens.
+
+
+Todos os sistemas deverão funcionar de forma integrada para garantir fluidez, acessibilidade e consistência na  experiência do jogador. 
+
+7. Regras do Jogo 
+
+37. O jogador inicia sua jornada no Reino de Lactarys 
+
+38. Cada planeta só pode ser acessado após concluir o anterior. 
+
+39. Cada cidade possui uma missão principal relacionada às características reais do planeta. 
+
+40. A conclusão da missão principal desbloqueia o próximo planeta. 
+
+41. A derrota ou falha do jogador faz com que ele retorne ao último checkpoint. 
+
+42. Novas habilidades são desbloqueadas gradualmente. 
+
+43. O confronto contra o Buraco Negro somente ocorre após concluir todos os planetas. 
+
+8. Estrutura do Jogo 
+
+O jogo seguirá uma progressão linear baseada em módulos de treinamento, organizada da seguinte forma: 
+
+● Menu Principal: Introdução aos comandos básicos e bestiário com informações sobre os NPC’s.
+
+● Módulo de Movimentação: andar, pular de desviar e checkpoints. 
+
+● Módulo de Missões: Desafios de missões e puzzles.
+
+● Módulo de diálogos: Diálogos com os NPC' s dão progressão narrativa.
+
+● Boss Fight: Combate final, solução para o problema.
+
+9. Critérios de Aceitação 
+
+45. Movimentação funcionando corretamente. 
+
+46. Sistema de combate funcionando sem erros. 
+
+47. NPCs iniciando diálogos corretamente. 
+
+48. Missões podendo ser concluídas. 
+
+49. Progressão entre planetas funcionando corretamente. 
+
+50. Interface apresentando corretamente vida e habilidades. 
+
+51. O jogador deve conseguir finalizar a campanha completa. 
+
+10. Observações 
+
+O projeto representa o primeiro capítulo do universo narrativo Sun of Midnight e deverá manter consistência visual,  narrativa e mecânica com os futuros módulos da franquia. O principal objetivo do projeto é proporcionar uma  experiência de estudos sobre astronomia, fatos científicos, conhecimento sobre mitologias, filosofia e conhecimentos emocionais e sociais.
