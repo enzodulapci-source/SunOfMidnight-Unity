@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
@@ -10,9 +10,9 @@ public sealed class Terra2MoleculePuzzle : MonoBehaviour
     public Terra2InfectedZone infectedZone;
     public bool[] badMolecules={false,true,false,true,true,false,true,false};
     public int[] bonds={4,5,6,3,7,7,4,6};
-    public int[] energy={2,4,3,2,3,3,4,1};
+    public int[] energy={3,5,4,2,3,4,4,2};
     public int[] residue={0,0,0,1,2,0,0,0};
-    public int[] filterSignatures={3,5,2,4};
+    public int[] filterSignatures={1,2,3,4};
     public bool IsSolved {get;private set;}
     public bool IsOpen {get;private set;}
     public int ClassifiedCount {get;private set;}
@@ -38,7 +38,7 @@ public sealed class Terra2MoleculePuzzle : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatic(){AnyOpen=false;LastCloseFrame=-1;}
     void Awake(){classified=new bool[badMolecules.Length];linked=new bool[badMolecules.Length];filterFilled=new bool[filterSignatures.Length];}
-    public bool IsBad(int index){return residue[index]>0||bonds[index]-energy[index]<2;}
+    public bool IsBad(int index){int result=bonds[index]-energy[index]; return residue[index]>0||result<1||result>4;}
     void Start(){player=FindAnyObjectByType<ThirdPersonController>();BuildUI();}
     void Update()
     {
@@ -67,7 +67,7 @@ public sealed class Terra2MoleculePuzzle : MonoBehaviour
     public bool TryClassify(int index,bool discard)
     {
         if(IsSolved||AnalysisComplete||index<0||index>=badMolecules.Length||classified[index])return false;
-        if(discard!=IsBad(index)){Errors++;if(status!=null)status.text="Revise a análise: resultado = ligações − energia.\nPreserve apenas resultado ≥ 2 e resíduo = 0.";return false;}
+        if(discard!=IsBad(index)){Errors++;if(status!=null)status.text="Revise a análise: resultado = ligações − energia.\nPreserve resultados de 1 a 4, com resíduo = 0.";return false;}
         classified[index]=true;ClassifiedCount++;selected=-1;Refresh();
         if(AnalysisComplete&&status!=null)status.text="ANÁLISE CONCLUÍDA\nAgora conecte as 4 moléculas preservadas aos canais com o resultado correspondente.";
         return true;
@@ -75,7 +75,7 @@ public sealed class Terra2MoleculePuzzle : MonoBehaviour
     public bool TryConnect(int index,int channel)
     {
         if(!AnalysisComplete||IsSolved||index<0||index>=badMolecules.Length||channel<0||channel>=filterSignatures.Length||IsBad(index)||linked[index]||filterFilled[channel])return false;
-        if(bonds[index]-energy[index]!=filterSignatures[channel]){Errors++;if(status!=null)status.text="Esse canal tem outro resultado. Calcule ligações − energia\ne escolha um canal com o mesmo resultado.";return false;}
+        if(bonds[index]-energy[index]!=channel+1){Errors++;if(status!=null)status.text="Esse canal tem outro resultado. Calcule ligações − energia\ne escolha um canal com o mesmo resultado.";return false;}
         linked[index]=true;filterFilled[channel]=true;LinkedCount++;selected=-1;
         if(LinkedCount==filterSignatures.Length)
         {
@@ -96,8 +96,8 @@ public sealed class Terra2MoleculePuzzle : MonoBehaviour
             var outline=molecules[i].GetComponent<Outline>();outline.enabled=selected==i;outline.effectColor=new Color(.35f,.95f,.85f);
         }
         preserve.gameObject.SetActive(!AnalysisComplete);eliminate.gameObject.SetActive(!AnalysisComplete);preserve.interactable=eliminate.interactable=selected>=0;
-        for(int i=0;i<filters.Length;i++){filters[i].gameObject.SetActive(AnalysisComplete);filters[i].interactable=selected>=0&&!filterFilled[i]&&!IsSolved;filters[i].GetComponentInChildren<Text>().text=filterFilled[i]?"CANAL "+(i+1)+"\nCONECTADO":"CANAL "+(i+1)+"\nResultado "+filterSignatures[i];}
-        instructions.text=AnalysisComplete?"ETAPA 2 · Subtraia a energia (E) das ligações (L).\nConecte cada molécula ao canal com o mesmo resultado.":"ETAPA 1 · Resultado = Ligações (L) − Energia (E).\nPreserve apenas resultado ≥ 2 e Resíduo (R) = 0. Elimine o restante.";
+        for(int i=0;i<filters.Length;i++){filters[i].gameObject.SetActive(AnalysisComplete);filters[i].interactable=selected>=0&&!filterFilled[i]&&!IsSolved;filters[i].GetComponentInChildren<Text>().text=filterFilled[i]?"CANAL "+(i+1)+"\nCONECTADO":"CANAL "+(i+1)+"\nL − E = "+(i+1);}
+        instructions.fontSize=30;if(instructions.TryGetComponent<AccessibleTextSize>(out var instructionSize))instructionSize.SetBaseSize(30);instructions.supportRichText=true;instructions.text=AnalysisComplete?"<b>ETAPA 2 — CONECTE AS MOLÉCULAS AOS CANAIS</b>\n<size=21>Fórmula: Ligações (L) − Energia (E). O resultado deve ser o número do canal.</size>":"<b>ETAPA 1 — ANALISE AS MOLÉCULAS</b>\n<size=21>Fórmula: Ligações (L) − Energia (E). Preserve resultados de 1 a 4 com Resíduo (R) = 0.</size>";
         if(status!=null)status.text=IsSolved?"SEPARAÇÃO E CONEXÕES CONCLUÍDAS\nA zona infectada está liberada.":AnalysisComplete?"Canais conectados: "+LinkedCount+" / 4 · Selecione uma molécula preservada.":"Moléculas analisadas: "+ClassifiedCount+" / 8 · Erros: "+Errors;
     }
     void BuildUI()
@@ -107,7 +107,7 @@ public sealed class Terra2MoleculePuzzle : MonoBehaviour
         prompt=Label("Interagir",canvas.transform,"",new Vector2(0,-390),new Vector2(1200,60),25,false);
         overlay=Box("Puzzle das moléculas",canvas.transform,Vector2.zero,new Vector2(1600,900),new Color(.015f,.02f,.055f,.97f));var full=overlay.GetComponent<RectTransform>();full.anchorMin=Vector2.zero;full.anchorMax=Vector2.one;full.sizeDelta=Vector2.zero;
         Label("Título",overlay.transform,"PUZZLE DAS MOLÉCULAS",new Vector2(0,320),new Vector2(1250,80),43,true);
-        instructions=Label("Instruções",overlay.transform,"",new Vector2(0,235),new Vector2(1250,95),24,false);
+        instructions=Label("Instruções",overlay.transform,"",new Vector2(0,235),new Vector2(1250,95),30,false);
         molecules=new Button[badMolecules.Length];
         for(int i=0;i<molecules.Length;i++){int index=i;molecules[i]=ButtonUI("Molécula "+(i+1),overlay.transform,new Vector2(-450+(i%4)*300,105-(i/4)*145),new Vector2(260,115),()=>Select(index));molecules[i].gameObject.AddComponent<Outline>();molecules[i].GetComponentInChildren<Text>().fontSize=23;}
         status=Label("Estado",overlay.transform,"",new Vector2(0,-160),new Vector2(1300,110),23,false);

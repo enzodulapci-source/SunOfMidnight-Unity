@@ -247,6 +247,20 @@ namespace StarterAssets
         }
 
 
+        public void ResumeAfterAirDodge()
+        {
+            ResumeAfterDodge();
+            _verticalVelocity = 0f;
+            _fallTimeoutDelta = 0f;
+            if (!_hasAnimator || !_animator.enabled) return;
+
+            _animator.SetBool(_animIDJump, false);
+            _animator.SetBool(_animIDFreeFall, true);
+            int inAir = Animator.StringToHash("Base Layer.InAir");
+            if (_animator.HasState(0, inAir))
+                _animator.CrossFadeInFixedTime(inAir, .08f, 0);
+        }
+
         public void ResumeAfterDodge()
         {
             if (_input == null) return;

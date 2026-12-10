@@ -22,6 +22,7 @@ public sealed class MainMenuController : MonoBehaviour
     static readonly Color Card = new Color(.07f,.10f,.16f);
     static Color Accent => GamePreferences.UiAccent(GamePreferences.Instance != null ? GamePreferences.Instance.ColorMode : 0);
     Font font;
+    bool UsesArtwork => atmosphere && WorldMenuStyle24.IsArtwork(atmosphere.stillBackground);
     void Start()
     {
         MenuInputRouting.Ensure();
@@ -30,10 +31,13 @@ public sealed class MainMenuController : MonoBehaviour
         startButton.onClick.RemoveListener(StartGame);startButton.onClick.AddListener(StartGame);
         FontSizeSettings.Install(settingsPanel);
         SettingsGoldStyle.Install(settingsPanel, preview);
-        StyleMainButton(startButton);
-        StyleMainButton(settingsButton);
-        SettingsGoldStyle.AddSun(settingsButton);
-        MenuInitialPolish.Apply(mainPanel, startButton, settingsButton);
+        if (!UsesArtwork)
+        {
+            StyleMainButton(startButton);
+            StyleMainButton(settingsButton);
+            SettingsGoldStyle.AddSun(settingsButton);
+            MenuInitialPolish.Apply(mainPanel, startButton, settingsButton);
+        }
         settingsButton.onClick.AddListener(() => ShowSettings(true));
         backButton.onClick.AddListener(() => ShowSettings(false));
         defaultsButton.onClick.AddListener(() => { GamePreferences.Instance.RestoreDefaults(); Sync(); });
@@ -50,7 +54,15 @@ public sealed class MainMenuController : MonoBehaviour
     }
     void Update()
     {
+        if (!UsesArtwork) EclipseResponsive24.Update(this);
+        WorldMenuStyle24.Apply(this);
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && settingsPanel.activeSelf) ShowSettings(false);
+        var keyboard = Keyboard.current;
+        var events = EventSystem.current;
+        if (mainPanel.activeSelf && events && !events.currentSelectedGameObject && keyboard != null
+            && (keyboard.tabKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame
+                || keyboard.downArrowKey.wasPressedThisFrame))
+            events.SetSelectedGameObject(startButton.gameObject);
     }
     public void StartGame()
     {
@@ -67,8 +79,15 @@ public sealed class MainMenuController : MonoBehaviour
         var divider = canvas.Find("Linha superior");
         if (footer != null) footer.gameObject.SetActive(!show);
         if (divider != null) divider.gameObject.SetActive(!show);
-        EventSystem.current?.SetSelectedGameObject(show ? audioSlider.gameObject : startButton.gameObject);
+        if (EventSystem.current)
+            EventSystem.current.SetSelectedGameObject(show ? audioSlider.gameObject : null);
         if (show) Sync();
+        if (UsesArtwork) WorldMenuStyle24.Apply(this);
+        else
+        {
+            EclipseMenu24.Layout(this);
+            EclipseResponsive24.Decorate(this);
+        }
     }
     void Sync()
     {

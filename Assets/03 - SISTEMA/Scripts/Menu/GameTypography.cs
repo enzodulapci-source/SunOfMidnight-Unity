@@ -6,11 +6,11 @@ using UnityEngine.UI;
 
 internal static class GameTypography
 {
-    internal static Font Title { get; } = Resources.Load<Font>("Fonts/Blosta")
-        ?? Resources.Load<Font>("Fonts/Italiana");
-    internal static Font Subtitle { get; } = Resources.Load<Font>("Fonts/Opun-Mai-SemiBold")
+    internal static Font Title { get; } = Resources.Load<Font>("Fonts/Nunito-Bold")
+        ?? Resources.Load<Font>("Fonts/SourceSans3");
+    internal static Font Subtitle { get; } = Resources.Load<Font>("Fonts/Nunito-Bold")
         ?? Resources.Load<Font>("Fonts/Nunito-Bold");
-    internal static Font Body { get; } = Resources.Load<Font>("Fonts/Myriad-Condensed")
+    internal static Font Body { get; } = Resources.Load<Font>("Fonts/SourceSans3")
         ?? Resources.Load<Font>("Fonts/SourceSans3");
 
     internal static readonly Color Orange = new Color32(255, 146, 51, 255);
@@ -94,7 +94,7 @@ internal static class GameTypography
 
     static bool IsPreviousTitleFont(UnityEngine.Object font)
     {
-        return font != null && font.name.IndexOf("Romanus", StringComparison.OrdinalIgnoreCase) >= 0;
+        return font != null && (font.name.IndexOf("Romanus", StringComparison.OrdinalIgnoreCase) >= 0 || font.name.IndexOf("Blosta", StringComparison.OrdinalIgnoreCase) >= 0 || font.name.IndexOf("Italiana", StringComparison.OrdinalIgnoreCase) >= 0 || font.name.IndexOf("Orbitron", StringComparison.OrdinalIgnoreCase) >= 0 || font.name.IndexOf("Ramadhan", StringComparison.OrdinalIgnoreCase) >= 0);
     }
 
     static Font Select(Component label, Font current)
@@ -107,7 +107,7 @@ internal static class GameTypography
             || (current != null && current == Title) || IsPreviousTitleFont(current))
             return Title;
 
-        if (name.StartsWith("Subtítulo", StringComparison.OrdinalIgnoreCase)
+        if ((current != null && (current.name.IndexOf("Opun-Mai", StringComparison.OrdinalIgnoreCase) >= 0 || current.name.IndexOf("Myriad-Condensed", StringComparison.OrdinalIgnoreCase) >= 0)) || name.StartsWith("Subtítulo", StringComparison.OrdinalIgnoreCase)
             || name.StartsWith("Subtitulo", StringComparison.OrdinalIgnoreCase)
             || name.StartsWith("Subtitle", StringComparison.OrdinalIgnoreCase)
             || name == "Legenda" || name == "Texto da curiosidade" || name == "Um instante entre as estrelas"

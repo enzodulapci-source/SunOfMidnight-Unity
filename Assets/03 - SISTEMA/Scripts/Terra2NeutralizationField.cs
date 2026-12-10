@@ -49,7 +49,7 @@ public sealed class Terra2NeutralizationField : MonoBehaviour
         foreach(var enemy in zone.enemies)
         {
             if(enemy==null||enemy.health<=0)continue;var delta=enemy.transform.position-fieldCenter.position;float y=delta.y;delta.y=0;
-            if(delta.magnitude<=radius&&Mathf.Abs(y)<3){enemy.Purify();EliminatedCount++;}
+            if(delta.magnitude<=radius&&Mathf.Abs(y)<3){enemy.Purify();if(enemy.health<=0)EliminatedCount++;}
         }
         IsCharging=false;
     }

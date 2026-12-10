@@ -1,13 +1,16 @@
 using UnityEngine;
 using UnityEngine.UI;
 
+[RequireComponent(typeof(CanvasRenderer))]
 internal sealed class SettingsGoldFrame : MaskableGraphic
 {
     internal float Thickness = 2;
     static readonly Color32 Dark = new Color32(43, 25, 10, 225);
-    static readonly Color32 Light = new Color32(255, 221, 100, 255);
-    static readonly Color32 Bronze = new Color32(156, 101, 28, 255);
-    static readonly Color32 Gleam = new Color32(255, 240, 184, 255);
+    static readonly Color32 Light = new Color32(239, 207, 148, 255);
+    static readonly Color32 Bronze = new Color32(151, 103, 49, 255);
+    static readonly Color32 Gleam = new Color32(255, 235, 198, 255);
+
+    protected override void OnEnable(){if(!GetComponent<CanvasRenderer>())gameObject.AddComponent<CanvasRenderer>();base.OnEnable();}
 
     protected override void OnPopulateMesh(VertexHelper vertices)
     {

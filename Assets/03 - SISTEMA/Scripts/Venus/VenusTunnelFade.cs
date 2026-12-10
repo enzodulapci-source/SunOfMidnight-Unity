@@ -26,8 +26,8 @@ public sealed class VenusTunnelFade : MonoBehaviour
             return;
 
         running = true;
-        LastOpaqueAlpha = 0f;
-        var overlay = Create("Escurecimento da passagem", 0f, OverlayOrder);
+        LastOpaqueAlpha = 1f;
+        var overlay = Create("Escurecimento da passagem", 1f, OverlayOrder);
         DontDestroyOnLoad(overlay.gameObject);
         overlay.StartCoroutine(overlay.Transition(scene));
     }
@@ -86,7 +86,7 @@ public sealed class VenusTunnelFade : MonoBehaviour
 
         try
         {
-            yield return FadeTo(1f, .72f);
+            yield return null;
             LastOpaqueAlpha = panel.color.a;
             yield return null;
             yield return SceneManager.LoadSceneAsync(scene);

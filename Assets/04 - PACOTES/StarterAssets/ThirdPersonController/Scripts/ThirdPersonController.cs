@@ -132,11 +132,13 @@ namespace StarterAssets
             _animIDMotionSpeed = Animator.StringToHash("MotionSpeed");
         }
 
+        private float WorldScale => Mathf.Max(0.01f, transform.lossyScale.y);
+
         private void GroundedCheck()
         {
-            Vector3 spherePosition = new Vector3(transform.position.x, transform.position.y - GroundedOffset,
+            Vector3 spherePosition = new Vector3(transform.position.x, transform.position.y - GroundedOffset * WorldScale,
                 transform.position.z);
-            Grounded = _verticalVelocity <= 0.1f && (_controller.isGrounded || Physics.CheckSphere(spherePosition, GroundedRadius, GroundLayers,
+            Grounded = _verticalVelocity <= 0.1f && (_controller.isGrounded || Physics.CheckSphere(spherePosition, GroundedRadius * WorldScale, GroundLayers,
                 QueryTriggerInteraction.Ignore));
 
             if (_hasAnimator)
@@ -235,7 +237,7 @@ namespace StarterAssets
 
             _transitionElapsed += Time.deltaTime;
             float blend = Mathf.SmoothStep(0, 1, Mathf.Clamp01(_transitionElapsed / _transitionDuration));
-            _speed = Mathf.Lerp(_transitionStartSpeed, targetSpeed * magnitude, blend);
+            _speed = Mathf.Lerp(_transitionStartSpeed, targetSpeed * magnitude * WorldScale, blend);
             _animationBlend = Mathf.Lerp(_transitionStartBlend, targetSpeed, blend);
             _animator.SetFloat(TransitionSpeed, _animationBlend);
             if (_transitionElapsed >= _transitionDuration) EndLocomotionTransition(true);
@@ -249,12 +251,26 @@ namespace StarterAssets
         }
 
 
+        public void ResumeAfterAirDodge()
+        {
+            ResumeAfterDodge();
+            _verticalVelocity = 0f;
+            _fallTimeoutDelta = 0f;
+            if (!_hasAnimator || !_animator.enabled) return;
+
+            _animator.SetBool(_animIDJump, false);
+            _animator.SetBool(_animIDFreeFall, true);
+            int inAir = Animator.StringToHash("Base Layer.InAir");
+            if (_animator.HasState(0, inAir))
+                _animator.CrossFadeInFixedTime(inAir, .08f, 0);
+        }
+
         public void ResumeAfterDodge()
         {
             if (_input == null) return;
             float target = _input.move == Vector2.zero ? 0f : (_input.sprint ? SprintSpeed : MoveSpeed);
             float magnitude = _input.analogMovement ? _input.move.magnitude : 1f;
-            _speed = target * magnitude;
+            _speed = target * WorldScale * magnitude;
             _animationBlend = target;
             _resumingAfterDodge = true;
             _locomotionTransition = false;
@@ -287,8 +303,10 @@ namespace StarterAssets
         {
             float targetSpeed = _input.sprint ? SprintSpeed : MoveSpeed;
             if (_input.move == Vector2.zero) targetSpeed = 0.0f;
+            float stairFactor55=SolStairMotion55.SpeedMultiplier(transform,_input.move);if(stairFactor55<.99f)targetSpeed=Mathf.Min(targetSpeed*stairFactor55,MoveSpeed*stairFactor55);
 
             float currentHorizontalSpeed = new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z).magnitude;
+            float worldTargetSpeed = targetSpeed * WorldScale;
             // Discard the dash velocity when returning control to normal locomotion.
             if (_resumingAfterDodge) { currentHorizontalSpeed = _speed; _resumingAfterDodge = false; }
             float speedOffset = 0.1f;
@@ -297,19 +315,19 @@ namespace StarterAssets
             bool transitioning = UpdateLocomotionTransition(targetSpeed, inputMagnitude, currentHorizontalSpeed);
             if (!transitioning)
             {
-            if (currentHorizontalSpeed < targetSpeed - speedOffset ||
-                currentHorizontalSpeed > targetSpeed + speedOffset)
+            if (currentHorizontalSpeed < worldTargetSpeed - speedOffset * WorldScale ||
+                currentHorizontalSpeed > worldTargetSpeed + speedOffset * WorldScale)
             {
-                _speed = Mathf.Lerp(currentHorizontalSpeed, targetSpeed * inputMagnitude,
-                    Time.deltaTime * SpeedChangeRate);
+                _speed = Mathf.Lerp(currentHorizontalSpeed, worldTargetSpeed * inputMagnitude,
+                    Time.deltaTime * SpeedChangeRate * WorldScale);
                 _speed = Mathf.Round(_speed * 1000f) / 1000f;
             }
             else
             {
-                _speed = targetSpeed;
+                _speed = worldTargetSpeed;
             }
 
-            _animationBlend = Mathf.Lerp(_animationBlend, _speed, 1f-Mathf.Exp(-Time.deltaTime*12f));
+            _animationBlend = Mathf.Lerp(_animationBlend, targetSpeed, 1f-Mathf.Exp(-Time.deltaTime*12f));
             if (_animationBlend < 0.01f) _animationBlend = 0f;
             }
 
@@ -317,8 +335,9 @@ namespace StarterAssets
 
             if (_input.move != Vector2.zero)
             {
-                _targetRotation = Mathf.Atan2(inputDirection.x, inputDirection.z) * Mathf.Rad2Deg +
-                                  _mainCamera.transform.eulerAngles.y;
+                if (!_mainCamera && Camera.main) _mainCamera = Camera.main.gameObject;
+                float cameraYaw = _mainCamera ? _mainCamera.transform.eulerAngles.y : 0f;
+                _targetRotation = Mathf.Atan2(inputDirection.x, inputDirection.z) * Mathf.Rad2Deg + cameraYaw;
                 float rotation = Mathf.SmoothDampAngle(transform.eulerAngles.y, _targetRotation, ref _rotationVelocity,
                     RotationSmoothTime);
                 transform.rotation = Quaternion.Euler(0.0f, rotation, 0.0f);
@@ -326,8 +345,10 @@ namespace StarterAssets
 
             Vector3 targetDirection = Quaternion.Euler(0.0f, _targetRotation, 0.0f) * Vector3.forward;
 
-            _controller.Move(targetDirection.normalized * (_speed * Time.deltaTime) +
-                             new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
+            Vector3 horizontalVelocity = targetDirection.normalized * _speed;
+            if (gameObject.scene.name == "Jupiter_Arena" && TryGetComponent<JupiterParkour>(out var parkour))
+                horizontalVelocity = parkour.AdjustMovement(horizontalVelocity, Grounded, _controller, _input.move != Vector2.zero);
+            _controller.Move((horizontalVelocity + Vector3.up * _verticalVelocity) * Time.deltaTime);
 
             if (_hasAnimator)
             {
@@ -360,7 +381,7 @@ namespace StarterAssets
 
                 if (_verticalVelocity < 0.0f)
                 {
-                    _verticalVelocity = -2f;
+                    _verticalVelocity = -2f * WorldScale;
                 }
 
             }
@@ -379,7 +400,7 @@ namespace StarterAssets
                 _jumpPressedUntil = float.NegativeInfinity;
                 _lastGroundedAt = float.NegativeInfinity;
                 EndLocomotionTransition(false);
-                _verticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
+                _verticalVelocity = Mathf.Sqrt(JumpHeight * WorldScale * -2f * Gravity * WorldScale);
                 Grounded = false;
                 _jumpTimeoutDelta = JumpTimeout;
                 if (_hasAnimator)
@@ -390,9 +411,9 @@ namespace StarterAssets
                 }
             }
 
-            if (_verticalVelocity < _terminalVelocity)
+            if (_verticalVelocity < _terminalVelocity * WorldScale)
             {
-                _verticalVelocity += Gravity * Time.deltaTime;
+                _verticalVelocity += Gravity * WorldScale * Time.deltaTime;
             }
         }
 
@@ -412,8 +433,8 @@ namespace StarterAssets
             else Gizmos.color = transparentRed;
 
             Gizmos.DrawSphere(
-                new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z),
-                GroundedRadius);
+                new Vector3(transform.position.x, transform.position.y - GroundedOffset * WorldScale, transform.position.z),
+                GroundedRadius * WorldScale);
         }
 
         private void OnFootstep(AnimationEvent animationEvent)

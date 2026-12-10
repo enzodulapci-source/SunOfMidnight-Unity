@@ -9,13 +9,62 @@ using StarterAssets;
 public sealed class Terra2IntroCutscene : MonoBehaviour
 {
     static Terra2IntroCutscene instance;
+    static string arrivalDestination;
+    static Mesh lobbyPortalMesh;
+    static Material[] lobbyPortalMaterials;
+    static Quaternion lobbySurfaceRotation;
+    static Vector3 lobbySurfaceScale;
+
+    public static void PrepareLobbyArrival(Portal portal, string destination)
+    {
+        arrivalDestination = destination;
+        lobbyPortalMesh = null;
+        lobbyPortalMaterials = null;
+        if (!portal.GetComponent<SoTextura>() || !portal.GetComponent<MeshFilter>() || !portal.GetComponent<Renderer>())
+            foreach (var candidate in FindObjectsByType<Portal>(FindObjectsSortMode.None))
+                if (candidate.nomeDaCena == destination && candidate.walkingEntrance && candidate.GetComponent<SoTextura>() && candidate.GetComponent<MeshFilter>() && candidate.GetComponent<Renderer>())
+                {
+                    portal = candidate;
+                    break;
+                }
+
+        var filter = portal.GetComponent<MeshFilter>();
+        var renderer = portal.GetComponent<Renderer>();
+        if (!filter || !filter.sharedMesh || !renderer || !portal.walkingEntrance) return;
+        lobbyPortalMesh = filter.sharedMesh;
+        lobbyPortalMaterials = renderer.sharedMaterials;
+        lobbySurfaceRotation = Quaternion.Inverse(portal.walkingEntrance.rotation) * filter.transform.rotation;
+        lobbySurfaceScale = filter.transform.lossyScale;
+        lobbySurfaceScale *= 2.4f / Mathf.Max(.01f, renderer.bounds.size.y);
+    }
+
+    public static bool AddLobbySurface(Transform portal, float scale)
+    {
+        if (!lobbyPortalMesh || lobbyPortalMaterials == null) return false;
+        var surface = new GameObject("Superfície do portal do Lobby", typeof(MeshFilter), typeof(MeshRenderer));
+        surface.transform.SetParent(portal, false);
+        surface.transform.localRotation = lobbySurfaceRotation;
+        surface.transform.localScale = lobbySurfaceScale * scale;
+        surface.transform.localPosition = -(lobbySurfaceRotation * Vector3.Scale(lobbyPortalMesh.bounds.center, surface.transform.localScale));
+        surface.GetComponent<MeshFilter>().sharedMesh = lobbyPortalMesh;
+        surface.GetComponent<MeshRenderer>().sharedMaterials = lobbyPortalMaterials;
+        return true;
+    }
     public static bool IsActive => instance != null && instance.running;
     public bool Completed { get; private set; }
     public bool WasSkipped { get; private set; }
     public int CurrentShot { get; private set; } = -1;
-    public float Duration => 20f;
-    bool running, captured, skip;
-    Camera cam; ThirdPersonController player; StarterAssetsInputs inputs;
+    public float Duration => portalArrival ? 5f : 20f;
+    bool portalArrival, running, captured, skip;
+    Animator arrivalAnimator;
+    AnimatorUpdateMode arrivalAnimatorMode;
+    CharacterController arrivalController;
+    bool arrivalControllerEnabled, stagedArrival;
+    Vector3 arrivalSpawn;
+    Quaternion arrivalFacing;
+    Transform arrivalPortal;
+    static Material fallbackPortalMaterial;
+    Camera cam; Behaviour player; StarterAssetsInputs inputs;
     Vector3 oldPosition; Quaternion oldRotation;
     float oldFov, oldTimeScale;
     bool oldPlayerEnabled, oldLook, oldLocked, oldCursorVisible;
@@ -26,21 +75,60 @@ public sealed class Terra2IntroCutscene : MonoBehaviour
     struct Shot { public Vector3 position,target; public string title,text; public float duration; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatic(){instance=null;SceneManager.sceneLoaded-=Loaded;}
+    static void ResetStatic(){instance=null;arrivalDestination=null;lobbyPortalMesh=null;lobbyPortalMaterials=null;SceneManager.sceneLoaded-=Loaded;}
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Boot(){SceneManager.sceneLoaded+=Loaded;}
     static void Loaded(Scene scene,LoadSceneMode mode)
     {
-        if(Application.isPlaying&&mode==LoadSceneMode.Single&&scene.name=="FaseTerra2")
+        if (!Application.isPlaying || mode != LoadSceneMode.Single || scene.name == "Loading") return;
+        bool fromLobby = scene.name == arrivalDestination;
+        arrivalDestination = null;
+        if (scene.name == "TerraCorrigida")
+            new GameObject("Terra / abertura").AddComponent<Terra2IntroCutscene>().earthFadeIn = true;
+        else if (fromLobby)
+            new GameObject("Terra / chegada pelo portal").AddComponent<Terra2IntroCutscene>().portalArrival = true;
+        else if (scene.name == "FaseTerra2" && CampaignProgress26.Data.stage < 4)
             new GameObject("Terra / introdução dos objetivos").AddComponent<Terra2IntroCutscene>();
     }
+    bool earthFadeIn;
+
     void Awake(){instance=this;running=true;}
     IEnumerator Start()
     {
-        yield return null;yield return new WaitForEndOfFrame();
+        yield return null;
         cam=Camera.main;player=FindFirstObjectByType<ThirdPersonController>();
+        var actor = GameObject.FindGameObjectWithTag("Player");
+        if (actor)
+            foreach (var candidate in actor.GetComponentsInChildren<Behaviour>())
+                if (candidate is ThirdPersonController || candidate.GetType().Name == "SolPortableController")
+                {
+                    player = candidate;
+                    break;
+                }
         if(cam==null||player==null){running=false;Debug.LogWarning("Introdução Terra: câmera ou jogador ausente.");yield break;}
-        Capture();BuildUI();var shots=BuildShots();fade.color=Color.black;
+        Capture();
+        BuildUI();
+        fade.color = Color.black;
+        if (earthFadeIn)
+        {
+            cinema.SetActive(false);
+            for (float elapsed = 0; elapsed < 2f && !skip; elapsed += Time.unscaledDeltaTime)
+            {
+                fade.color = new Color(0, 0, 0, 1f - Mathf.SmoothStep(0, 1, elapsed / 2f));
+                yield return null;
+            }
+            WasSkipped = skip;
+            Completed = true;
+            Restore();
+            Destroy(gameObject);
+            yield break;
+        }
+        if (portalArrival)
+        {
+            yield return PlayPortalArrival();
+            yield break;
+        }
+        var shots=BuildShots();
         for(int i=0;i<shots.Length&&!skip;i++)
         {
             CurrentShot=i;var shot=shots[i];
@@ -60,7 +148,121 @@ public sealed class Terra2IntroCutscene : MonoBehaviour
         yield return Fade(1,0,.3f);yield return new WaitForSecondsRealtime(4);
         if(ui!=null)Destroy(ui);
     }
-    void Update(){if(running&&Keyboard.current!=null&&Keyboard.current.spaceKey.wasPressedThisFrame)RequestSkip();}
+    IEnumerator PlayPortalArrival()
+    {
+        var actor = player.transform;
+        float scale = Mathf.Max(.01f, actor.lossyScale.y);
+        arrivalSpawn = actor.position;
+        arrivalFacing = actor.rotation;
+        var forward = Vector3.ProjectOnPlane(actor.forward, Vector3.up).normalized;
+
+        var threshold = arrivalSpawn - forward * (1.1f * scale);
+
+        arrivalController = player.GetComponent<CharacterController>();
+        if (arrivalController)
+        {
+            arrivalControllerEnabled = arrivalController.enabled;
+            arrivalController.enabled = false;
+        }
+        arrivalAnimator = player.GetComponentInChildren<Animator>();
+        if (arrivalAnimator)
+        {
+            arrivalAnimatorMode = arrivalAnimator.updateMode;
+            arrivalAnimator.updateMode = AnimatorUpdateMode.UnscaledTime;
+            arrivalAnimator.SetFloat("Speed", 0);
+            arrivalAnimator.SetFloat("MotionSpeed", 1);
+        }
+        stagedArrival = true;
+        actor.position = threshold;
+        BuildPortal(threshold, forward, scale);
+
+        heading.text = gameObject.scene.name switch { "TerraCorrigida" => "TERRA", "FaseVenus" => "VÊNUS", "FaseJupiter" => "JÚPITER", "FaseMarte" => "MARTE", _ => "" };
+        caption.text = "Sol atravessa o portal do Lobby.";
+        cam.fieldOfView = 54;
+        Vector3 eye = threshold + (forward * 4.7f + Vector3.up * 1.45f) * scale;
+        cam.transform.position = eye;
+        cam.transform.LookAt(threshold + Vector3.up * (.95f * scale));
+        CurrentShot = 0;
+        yield return Fade(1, 0, .48f);
+        for (float elapsed = 0; elapsed < 3.45f && !skip; elapsed += Time.unscaledDeltaTime)
+        {
+            float step = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.42f, 1.6f, elapsed));
+            actor.position = Vector3.Lerp(threshold, arrivalSpawn, step);
+            if (arrivalAnimator)
+                arrivalAnimator.SetFloat("Speed", elapsed > .42f && elapsed < 1.6f ? 2f : 0f, .10f, Time.unscaledDeltaTime);
+            float close = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.65f, 2.7f, elapsed));
+            if (arrivalPortal) arrivalPortal.localScale = Vector3.one * Mathf.Lerp(1, .001f, close);
+            cam.transform.position = eye + forward * .65f * (scale * step);
+            cam.transform.LookAt(actor.position + Vector3.up * (.95f * scale));
+            yield return null;
+        }
+        WasSkipped = skip;
+        yield return Fade(fade.color.a, 1, .3f);
+        Restore();
+        cinema.SetActive(false);
+        Completed = true;
+        CurrentShot = -1;
+        yield return Fade(1, 0, .35f);
+        Destroy(gameObject);
+    }
+
+    void BuildPortal(Vector3 threshold, Vector3 forward, float scale)
+    {
+        arrivalPortal = new GameObject("Portal de chegada à Terra").transform;
+        arrivalPortal.SetParent(transform, false);
+        arrivalPortal.SetPositionAndRotation(threshold + Vector3.up * (1.18f * scale)
+            - forward * (.15f * scale), Quaternion.LookRotation(forward));
+        BuildPortalSkin(arrivalPortal, scale);
+    }
+
+    public static void BuildPortalSkin(Transform root, float scale)
+    {
+        if (AddLobbySurface(root, scale)) return;
+        var shader = Shader.Find("Universal Render Pipeline/Unlit");
+        if (!shader) shader = Shader.Find("Sprites/Default");
+        if (!shader) return;
+        var teal = new Color(.18f, .88f, .93f);
+        if (!fallbackPortalMaterial) fallbackPortalMaterial = new Material(shader) { color = teal };
+        for (int ring = 0; ring < 3; ring++)
+        {
+            var outline = new GameObject("Arco de energia").AddComponent<LineRenderer>();
+            outline.transform.SetParent(root, false);
+            outline.useWorldSpace = false;
+            outline.loop = true;
+            outline.positionCount = 72;
+            outline.sharedMaterial = fallbackPortalMaterial;
+            outline.widthMultiplier = (.028f + ring * .012f) * scale;
+            outline.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            for (int i = 0; i < outline.positionCount; i++)
+            {
+                float angle = i * Mathf.PI * 2 / outline.positionCount;
+                outline.SetPosition(i, new Vector3(Mathf.Cos(angle) * (.72f + ring * .055f),
+                    Mathf.Sin(angle) * (1.12f + ring * .055f), ring * .012f) * scale);
+            }
+        }
+        var light = root.gameObject.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = teal;
+        light.range = 3.8f * scale;
+        light.intensity = 7;
+    }
+
+    void RestoreArrival()
+    {
+        if (!stagedArrival) return;
+        stagedArrival = false;
+        if (arrivalPortal) Destroy(arrivalPortal.gameObject);
+        if (player) player.transform.SetPositionAndRotation(arrivalSpawn, arrivalFacing);
+        if (arrivalController) arrivalController.enabled = arrivalControllerEnabled;
+        if (arrivalAnimator)
+        {
+            arrivalAnimator.SetFloat("Speed", 0);
+            arrivalAnimator.updateMode = arrivalAnimatorMode;
+        }
+        Physics.SyncTransforms();
+    }
+
+    void Update(){if(Completed&&objective)objective.SetActive(!Terra2MoleculePuzzle.AnyOpen&&!CampaignFlow26.ModalOpen);if(running&&Keyboard.current!=null&&Keyboard.current.spaceKey.wasPressedThisFrame)RequestSkip();}
     public void RequestSkip(){if(running&&captured)skip=true;}
     void Capture()
     {
@@ -68,7 +270,7 @@ public sealed class Terra2IntroCutscene : MonoBehaviour
         oldCursorMode=Cursor.lockState;oldCursorVisible=Cursor.visible;oldPlayerEnabled=player.enabled;player.enabled=false;
         inputs=player.GetComponent<StarterAssetsInputs>();
         if(inputs!=null){oldLook=inputs.cursorInputForLook;oldLocked=inputs.cursorLocked;inputs.cursorInputForLook=false;inputs.cursorLocked=false;ClearInput();}
-        foreach(var b in cam.GetComponents<Behaviour>())if(b is SimpleFollowCamera||b is Terra2CameraCollision||b.GetType().Name=="CinemachineBrain"){behaviours[b]=b.enabled;b.enabled=false;}
+        foreach(var b in cam.GetComponents<Behaviour>())if(b is SimpleFollowCamera||b is Terra2CameraCollision||b.GetType().Name=="CinemachineBrain"||b.GetType().Name=="SolPortableCamera"){behaviours[b]=b.enabled;b.enabled=false;}
         foreach(var b in player.GetComponentsInChildren<PlayerInput>()){behaviours[b]=b.enabled;b.enabled=false;}
         foreach(var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))if(c.gameObject.scene==gameObject.scene&&c.renderMode!=RenderMode.WorldSpace){canvases[c]=c.enabled;c.enabled=false;}
         Time.timeScale=0;Cursor.lockState=CursorLockMode.None;Cursor.visible=false;captured=true;
@@ -77,6 +279,7 @@ public sealed class Terra2IntroCutscene : MonoBehaviour
     void Restore()
     {
         running=false;if(!captured)return;captured=false;
+        RestoreArrival();
         if(cam!=null){cam.transform.SetPositionAndRotation(oldPosition,oldRotation);cam.fieldOfView=oldFov;}
         foreach(var pair in behaviours)if(pair.Key!=null)pair.Key.enabled=pair.Value;
         foreach(var pair in canvases)if(pair.Key!=null)pair.Key.enabled=pair.Value;

@@ -49,6 +49,14 @@ public class SimpleFollowCamera : MonoBehaviour
     private Transform lastTarget;
     private bool[] bodyOriginalVisibility;
 
+    void Start()
+    {
+        if (!target || gameObject.scene.name != "TerraCorrigida") return;
+        yaw = target.eulerAngles.y;
+        pitch = 20f;
+        UpdateThirdPerson();
+    }
+
     void LateUpdate()
     {
         if (target == null)
@@ -118,6 +126,15 @@ public class SimpleFollowCamera : MonoBehaviour
         return Mathf.Max(collisionRadius, nearCorner + .03f);
     }
 
+    float TargetFrameScale()
+    {
+        if (!target) return 1f;
+        var character = target.GetComponent<CharacterController>();
+        if (!character) return 1f;
+        float worldHeight = character.bounds.size.y;
+        return worldHeight > .1f ? Mathf.Clamp(worldHeight / 1.8f, .25f, 20f) : 1f;
+    }
+
     // Resolve the full intended orbit before smoothing the return distance.
     // Never use last frame's collision-corrected position as the follow target.
     public float FindClearDistance(Vector3 origin, Vector3 destination)
@@ -155,8 +172,9 @@ public class SimpleFollowCamera : MonoBehaviour
         }
         else orbitRotation = Quaternion.Slerp(orbitRotation, desiredRotation,
             1f - Mathf.Exp(-Mathf.Max(1f, followSmoothness) * Time.deltaTime));
-        Vector3 origin = target.position + Vector3.up * 1.5f;
-        Vector3 desired = target.position + orbitRotation * thirdPersonOffset;
+        float frameScale = TargetFrameScale();
+        Vector3 origin = target.position + Vector3.up * (1.5f * frameScale);
+        Vector3 desired = target.position + orbitRotation * (thirdPersonOffset * frameScale);
         Vector3 delta = desired - origin;
         float clear = FindClearDistance(origin, desired);
         if (cameraDistance <= 0f || clear < cameraDistance)
@@ -173,17 +191,19 @@ public class SimpleFollowCamera : MonoBehaviour
 
     void UpdateFirstPerson()
     {
+        float frameScale = TargetFrameScale();
+        Vector3 scaledOffset = firstPersonOffset * frameScale;
         if (rotateTargetInFirstPerson)
         {
             target.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
 
         Vector3 worldOffset =
-            target.right * firstPersonOffset.x +
-            target.up * firstPersonOffset.y +
-            target.forward * firstPersonOffset.z;
+            target.right * scaledOffset.x +
+            target.up * scaledOffset.y +
+            target.forward * scaledOffset.z;
 
-        Vector3 head = target.position + target.up * firstPersonOffset.y;
+        Vector3 head = target.position + target.up * scaledOffset.y;
         Vector3 desired = target.position + worldOffset;
         transform.position = head + (desired - head).normalized * FindClearDistance(head, desired);
         previousMode = currentMode;

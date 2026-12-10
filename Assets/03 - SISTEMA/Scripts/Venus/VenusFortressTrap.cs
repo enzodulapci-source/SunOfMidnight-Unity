@@ -49,15 +49,7 @@ public sealed class VenusFortressTrap : MonoBehaviour
         if (!health) return;
         nextHit = Time.time + 1f;
         health.TakeDamage(30f);
-        if (health.Health > 0f || !checkpoint) return;
-
-        var controller = player.GetComponent<CharacterController>();
-        controller.enabled = false;
-        player.transform.SetPositionAndRotation(checkpoint.position, checkpoint.rotation);
-        controller.enabled = true;
-        player.ResetInteractionLocomotion();
-        health.Heal(health.MaxHealth);
+        if (health.Health <= 0f)
+            VenusDeathScreen.Respawn(player, checkpoint, crusher ? "Esmagado pela armadilha" : "Atingido pelos espinhos");
     }
 }
-
-

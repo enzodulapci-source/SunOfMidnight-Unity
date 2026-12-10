@@ -10,7 +10,12 @@ public sealed class VenusMechanicalTrap:MonoBehaviour{
  else{float angle=Mathf.Sin((Time.time+phaseOffset)*1.65f)*65;moving[0].localRotation=Quaternion.Euler(0,0,angle);var head=moving[0].TransformPoint(new Vector3(0,-3.8f,0));var p=transform.InverseTransformPoint(head);HazardActive=Mathf.Abs(angle)<55;hit=HazardActive&&Mathf.Abs(point.x-p.x)<.65f&&Mathf.Abs(point.z-p.z)<.5f&&point.y+1.65f>p.y-.45f&&point.y<p.y+.45f;}
  if(warning){block??=new MaterialPropertyBlock();block.SetColor("_EmissionColor",IsWarning?new Color(.35f,.08f,.01f):Color.black);warning.SetPropertyBlock(block);}
  var dodge=player?player.GetComponent<Terra2Dodge>():null;
- if(hit&&Time.time>lastHit+.9f&&player&&!(dodge&&dodge.IsInvulnerable)&&player.GetComponent<StarterAssets.ThirdPersonController>().enabled){var health=PlayerStatusHUD.Instance;if(!health)return;lastHit=Time.time;HitCount++;health.TakeDamage(damage);if(health.Health<=0&&checkpoint){var cc=player.GetComponent<CharacterController>();cc.enabled=false;player.SetPositionAndRotation(checkpoint.position,checkpoint.rotation);cc.enabled=true;player.GetComponent<StarterAssets.ThirdPersonController>().ResetInteractionLocomotion();health.Heal(health.MaxHealth);}}
+ if(hit&&Time.time>lastHit+.9f&&player&&!(dodge&&dodge.IsInvulnerable)&&player.GetComponent<StarterAssets.ThirdPersonController>().enabled){var health=PlayerStatusHUD.Instance;if(!health)return;lastHit=Time.time;HitCount++;health.TakeDamage(damage);if (health.Health <= 0)
+ {
+     var movement = player.GetComponent<StarterAssets.ThirdPersonController>();
+     string cause = kind == Kind.Arrows ? "Atingido pelas flechas" : kind == Kind.Spikes ? "Atingido pelos espinhos" : "Atingido pelo machado";
+     VenusDeathScreen.Respawn(movement, checkpoint, cause);
+ }}
  }
  void OnGUI(){if(!IsWarning||Time.timeScale<=0)return;var style=new GUIStyle(GUI.skin.box){font=GameTypography.Body,fontSize=Mathf.RoundToInt(Mathf.Clamp(Screen.height/40f,18,28)*GamePreferences.TextMultiplier),alignment=TextAnchor.MiddleCenter};style.normal.textColor=new Color(1,.8f,.4f);float width=Mathf.Min(490,Screen.width-30);GUI.Box(new Rect((Screen.width-width)/2,Screen.height*.68f,width,58),kind==Kind.Arrows?"FLECHAS!  Esquive: Q / botão direito":"ESPINHOS!  Afaste-se ou pule",style);}
 }

@@ -37,6 +37,10 @@ public sealed class GameMenuNavigation : MonoBehaviour
         var scale=canvas.GetComponent<CanvasScaler>(); scale.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize; scale.referenceResolution=new Vector2(1600,900);
         var hud=MakeButton("Menu  ·  Esc",canvas.transform,new Vector2(0,0),new Vector2(150,40),TogglePause);
         var rect=hud.GetComponent<RectTransform>(); rect.anchorMin=rect.anchorMax=new Vector2(1,1); rect.pivot=new Vector2(1,1); rect.anchoredPosition=new Vector2(-24,-20);
+        if(scene.name=="Lobby"){
+            var direct=MakeButton("Configurações",canvas.transform,Vector2.zero,new Vector2(220,40),ShowLobbySettings);
+            var dr=direct.GetComponent<RectTransform>();dr.anchorMin=dr.anchorMax=dr.pivot=Vector2.one;dr.anchoredPosition=new Vector2(-192,-20);
+        }
         panel=new GameObject("Pausa",typeof(RectTransform),typeof(Image)); panel.transform.SetParent(canvas.transform,false);
         var pr=panel.GetComponent<RectTransform>(); pr.anchorMin=Vector2.zero; pr.anchorMax=Vector2.one; pr.sizeDelta=Vector2.zero;
         panel.GetComponent<Image>().color=new Color(.018f,.014f,.018f,.72f);
@@ -52,8 +56,9 @@ public sealed class GameMenuNavigation : MonoBehaviour
         settingsButton.interactable=settings!=null;
         panel.SetActive(false);
     }
-    void Update(){if(Keyboard.current!=null&&Keyboard.current.escapeKey.wasPressedThisFrame)HandleEscape();}
-    public void HandleEscape(){
+    public void ShowLobbySettings(){if(returning||!canvas)return;if(!paused)TogglePause();if(paused)OpenSettings();}
+    void Update(){if(canvas&&SceneManager.GetActiveScene().name=="Lobby"&&!LobbyOpening.IsActive&&!LobbyReturnArrival.IsActive&&!CampaignFlow26.ModalOpen)canvas.GetComponent<Canvas>().enabled=true;if(Keyboard.current!=null&&Keyboard.current.f1Key.wasPressedThisFrame)ShowLobbySettings();if(Keyboard.current!=null&&Keyboard.current.escapeKey.wasPressedThisFrame)HandleEscape();}
+    public void HandleEscape(){if(CampaignFlow26.ModalOpen)return;
         if(MarsModalActive()||VenusUsinaGearPuzzle.BriefingActive||Portal.LobbyLeaving||LobbyOpening.IsActive||LobbyOpening.LastEndFrame==Time.frameCount||Terra2IntroCutscene.IsActive||Terra2GateDisintegration.CinematicActive||Terra2MoleculePuzzle.AnyOpen||Terra2MoleculePuzzle.LastCloseFrame==Time.frameCount)return;
         if(canvas!=null&&!returning){if(settings&&settings.gameObject.activeSelf)CloseSettings();else TogglePause();}
     }

@@ -23,6 +23,8 @@ public sealed class VenusUsinaGearPuzzle : MonoBehaviour
     CursorLockMode previousCursorLock;
     bool previousCursorVisible;
     AudioSource alarm;
+    static GUIStyle briefBodyStyle, briefTitleStyle;
+    static GUISkin briefSkin;
     AudioClip alarmClip;
     public static bool BriefingActive { get; private set; }
     public bool AwaitingBriefing => !clockStarted && !Solved;
@@ -110,6 +112,7 @@ public sealed class VenusUsinaGearPuzzle : MonoBehaviour
         }
         click = AudioClip.Create("Clique mecânico", data.Length, 1, rate, false);
         click.SetData(data, 0);
+        if(VenusPuzzleProgress19.IsComplete(VenusPuzzle19.Usina)){clockStarted=true;ApplyRepairedState();}
         Refresh();
     }
 
@@ -207,6 +210,7 @@ public sealed class VenusUsinaGearPuzzle : MonoBehaviour
     {
         Starting = false;
         ApplyRepairedState();
+        VenusPuzzleProgress19.Complete(VenusPuzzle19.Usina);
         if (alarm) alarm.Stop();
         Notice("Energia restaurada. A Usina está funcionando.");
         Click(1.25f);
@@ -498,9 +502,9 @@ public sealed class VenusUsinaGearPuzzle : MonoBehaviour
             flash.color = new Color(1f, 1f, 1f, 1f - .27f * recovery);
             yield return null;
         }
-        if (PlayerStatusHUD.Instance) PlayerStatusHUD.Instance.Heal(PlayerStatusHUD.Instance.MaxHealth);
-        Time.timeScale = 1;
-        SceneManager.LoadSceneAsync(gameObject.scene.name);
+        Destroy(flash.canvas.gameObject);
+        VenusDeathScreen.Respawn(player, null, "Colapso da usina");
+
     }
 
     private Image CreateFlash()
@@ -606,8 +610,14 @@ public sealed class VenusUsinaGearPuzzle : MonoBehaviour
 
     private static GUIStyle BriefText(int size, Color color, bool title = false)
     {
-        var style = new GUIStyle(GUI.skin.label) { font = title ? GameTypography.Title : GameTypography.Subtitle,
-            fontSize = size, wordWrap = true, padding = new RectOffset(0,0,0,0) };
+        if (briefSkin != GUI.skin || briefBodyStyle == null || briefTitleStyle == null)
+        {
+            briefSkin = GUI.skin;
+            briefBodyStyle = new GUIStyle(GUI.skin.label) { font = GameTypography.Subtitle, wordWrap = true, padding = new RectOffset(0, 0, 0, 0) };
+            briefTitleStyle = new GUIStyle(GUI.skin.label) { font = GameTypography.Title, wordWrap = true, padding = new RectOffset(0, 0, 0, 0) };
+        }
+        var style = title ? briefTitleStyle : briefBodyStyle;
+        style.fontSize = size;
         style.normal.textColor = color;
         return style;
     }

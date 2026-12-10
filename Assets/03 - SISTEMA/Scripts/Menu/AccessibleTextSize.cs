@@ -59,7 +59,7 @@ public sealed class AccessibleTextSize : MonoBehaviour
 
         foreach (var text in Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include))
         {
-            if (text.name == CrispCanvasText.VisualName || text.name == "Subtítulo do objetivo") continue;
+            if (text.name == CrispCanvasText.VisualName) continue;
             GameTypography.Apply(text);
             if (!(text is TextMeshProUGUI t))
                 continue;

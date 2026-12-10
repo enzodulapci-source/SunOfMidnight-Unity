@@ -27,7 +27,7 @@ public sealed class MenuAtmosphere : MonoBehaviour
             player.renderMode=VideoRenderMode.RenderTexture; player.targetTexture=texture; player.audioOutputMode=VideoAudioOutputMode.None;
             player.waitForFirstFrame=true; player.skipOnDrop=true; player.prepareCompleted+=Prepared; player.Prepare();
         }
-        else MenuStarEffects.Attach(screen.rectTransform);
+        else if (!WorldMenuStyle24.IsArtwork(stillBackground)) MenuStarEffects.Attach(screen.rectTransform);
         music=gameObject.AddComponent<AudioSource>(); music.clip=galaxyMusic; music.loop=true; music.spatialBlend=0; music.volume=0; musicStarted=Time.unscaledTime; music.Play();
     }
     void Prepared(VideoPlayer source) { source.Play(); }

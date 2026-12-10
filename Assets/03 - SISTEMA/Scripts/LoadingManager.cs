@@ -172,7 +172,7 @@ public class LoadingManager : MonoBehaviour
         "FaseMarte" => "Marte tem duas luas, Fobos e Deimos.",
         "FaseJupiter" => "Júpiter é o maior planeta do Sistema Solar.",
         "FaseTerra" => "A inclinação do eixo da Terra é a principal causa das estações do ano.",
-        "FaseTerra2" => "A Lua leva aproximadamente o mesmo tempo para girar em torno de si e para orbitar a Terra. Por isso, vemos quase sempre a mesma face.",
+        "FaseTerra2" or "TerraCorrigida" => "A Lua leva aproximadamente o mesmo tempo para girar em torno de si e para orbitar a Terra. Por isso, vemos quase sempre a mesma face.",
         "Lobby" => "A luz do Sol leva cerca de oito minutos para chegar à Terra.",
         _ => "A luz que vemos das estrelas viajou pelo espaço antes de chegar aos nossos olhos."
     };

@@ -39,6 +39,7 @@ public sealed class LobbyOpening : MonoBehaviour
     Text title, subtitle;
     GameObject overlay;
     AudioClip soundtrack;
+    float introStart55;readonly System.Collections.Generic.Dictionary<Canvas,bool> cinemaCanvases55=new System.Collections.Generic.Dictionary<Canvas,bool>();
 
     public static void Prepare(AudioClip musicClip)
     {
@@ -89,8 +90,8 @@ public sealed class LobbyOpening : MonoBehaviour
         {
             cameraView = Camera.main;
             follow = cameraView != null ? cameraView.GetComponent<SimpleFollowCamera>() : null;
-            player = follow != null && follow.target != null ? follow.target.GetComponent<ThirdPersonController>() : null;
-            if (player != null && player.gameObject.scene == gameObject.scene)
+            player = follow != null && follow.target != null ? follow.target.GetComponentInParent<ThirdPersonController>() : null;
+            if(!player)player=FindAnyObjectByType<ThirdPersonController>();if (player != null && player.gameObject.scene == gameObject.scene)
                 break;
             yield return null;
         } while (Time.realtimeSinceStartup < deadline);
@@ -126,15 +127,14 @@ public sealed class LobbyOpening : MonoBehaviour
             music.Play();
         }
 
-        yield return Shot(3.6f, center + new Vector3(32, 24, 39), center + new Vector3(20, 17, 30),
-            center + Vector3.up * 4f, 57f, "SUN OF MIDNIGHT", "Entre mundos");
-        if (!skip)
-            yield return Shot(2.7f, portal + approach * 17f + side * 8f + Vector3.up * 5f,
-                portal + approach * 12f + side * 3f + Vector3.up * 3f,
-                portal + Vector3.up * 2f, 48f, "", "");
-        if (!skip)
-            yield return WalkFromForest(center);
 
+        if(!skip)yield return WalkFromForest(center);
+        if(animator){animator.SetFloat("Speed",0f);animator.SetFloat("MotionSpeed",1f);}
+        yield return Shot(9f,center+new Vector3(32,24,39),center+new Vector3(20,17,30),center+Vector3.up*3,57f,"SUN OF MIDNIGHT","");
+        var destinations=new[]{"Venus","Terra","Jupiter","Marte"};
+        foreach(var name in destinations){if(skip)break;var marker=markers.FirstOrDefault(m=>m.destination==name);var focus=marker?marker.target.position:portal;var toward=Vector3.ProjectOnPlane(center-focus,Vector3.up).normalized;var lateral=Vector3.Cross(Vector3.up,toward);yield return Shot(5f,focus+toward*13+lateral*5+Vector3.up*5,focus+toward*8+lateral*2+Vector3.up*3,focus+Vector3.up*2,54f,"","");}
+        if(!skip)yield return Shot(Mathf.Max(.1f,59.3f-(Time.unscaledTime-introStart55)),origin+new Vector3(-12,9,-16),origin+new Vector3(-7,5,-10),origin+Vector3.up,58f,"","");
+        while(!skip&&Time.unscaledTime-introStart55<59.3f)yield return null;
         captions.alpha = 0;
         float initialFade = fade.color.a;
         for (float t = 0; t < .22f; t += Time.unscaledDeltaTime)
@@ -196,9 +196,9 @@ public sealed class LobbyOpening : MonoBehaviour
         var terrainCollider = terrain.GetComponent<TerrainCollider>();
         var heading = Quaternion.LookRotation(direction);
         float distance = Vector3.Distance(entry, spawnPosition);
-        float duration = distance / Mathf.Max(1f, player.MoveSpeed) + .6f;
+        float duration = 24f;var travelProfile=SolStairMotion55.WalkProfile(entry,spawnPosition,terrain,player.transform);Vector3 previousPosition55=entry;
         title.text = "";
-        subtitle.text = "Sua jornada começa aqui.";
+        subtitle.text = "";
         cameraView.fieldOfView = 50f;
         walking = true;
         if (characterController != null)
@@ -215,21 +215,22 @@ public sealed class LobbyOpening : MonoBehaviour
         {
             float progress = t / duration;
             // Mostly linear travel, with softer first and last steps.
-            float travel = Mathf.Lerp(progress, Mathf.SmoothStep(0f, 1f, progress), .45f);
+            float travel=SolStairMotion55.WalkProgress(travelProfile,Mathf.Lerp(progress,Mathf.SmoothStep(0,1,progress),.25f));
             Vector3 position = Vector3.Lerp(entry, spawnPosition, travel);
             // Put the bottom of the gameplay capsule on the actual terrain surface.
             float ground = terrain.SampleHeight(position) + terrain.GetPosition().y;
             if (terrainCollider != null && terrainCollider.Raycast(
                     new Ray(new Vector3(position.x, ground + 4f, position.z), Vector3.down), out var hit, 8f))
                 ground = hit.point.y;
-            position.y = ground + feetOffset + .015f;
+            ground = SolLobbyWalk24.Support(position,player.transform,ground,spawnPosition.y); position.y = ground + feetOffset + .055f;
             player.transform.SetPositionAndRotation(position, heading);
             if (animator != null)
             {
                 float stride = Mathf.SmoothStep(0f, 1f, Mathf.Min(t / .52f, (duration - t) / .72f));
-                animator.SetFloat("Speed", player.MoveSpeed * stride);
+                animator.SetFloat("Speed",2f*stride);float actualSpeed55=Vector3.ProjectOnPlane(position-previousPosition55,Vector3.up).magnitude/Mathf.Max(.001f,Time.unscaledDeltaTime);animator.SetFloat("MotionSpeed",Mathf.Clamp(actualSpeed55/2f,.25f,1.1f));
             }
 
+            previousPosition55=position;
             Vector3 aim = position + Vector3.up * 1.05f;
             Vector3 offset = direction * Mathf.Lerp(3.6f, 3.1f, progress)
                 + side * Mathf.Lerp(3.1f, 1.7f, progress) + Vector3.up * .75f;
@@ -325,7 +326,7 @@ public sealed class LobbyOpening : MonoBehaviour
 
     void Capture()
     {
-        captured = true;
+        captured = true;introStart55=Time.unscaledTime;foreach(var c in FindObjectsByType<Canvas>(FindObjectsInactive.Include,FindObjectsSortMode.None))if(c.renderMode!=RenderMode.WorldSpace&&!c.transform.IsChildOf(transform)){cinemaCanvases55[c]=c.enabled;c.enabled=false;}LobbyNarration55.Begin(this);
         gameplayPosition = cameraView.transform.position;
         gameplayRotation = cameraView.transform.rotation;
         gameplayFov = cameraView.fieldOfView;
@@ -373,7 +374,7 @@ public sealed class LobbyOpening : MonoBehaviour
     void Restore()
     {
         if (!captured) return;
-        captured = false;
+        captured = false;foreach(var pair in cinemaCanvases55)if(pair.Key)pair.Key.enabled=pair.Value;cinemaCanvases55.Clear();
         if (cameraView != null)
         {
             cameraView.transform.SetPositionAndRotation(gameplayPosition, gameplayRotation);

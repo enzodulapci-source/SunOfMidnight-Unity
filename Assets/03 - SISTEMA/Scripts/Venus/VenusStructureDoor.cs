@@ -25,10 +25,12 @@ public sealed class VenusStructureDoor : MonoBehaviour
     Transform player;
     float nextPlayerLookup;
     MaterialPropertyBlock block;
+    GUIStyle promptStyle;
+    GUISkin promptSkin;
     public bool IsAvailable => !transitioning && Time.timeScale > 0f && player &&
         (!requireMineTorch || VenusJourneyState.HasTorch) &&
         (autoEnter
-            ? passageVolume && passageVolume.bounds.Contains(player.position + Vector3.up * .9f)
+            ? passageVolume && Vector3.Distance(passageVolume.ClosestPoint(player.position + Vector3.up * .9f),player.position + Vector3.up * .9f)<=Mathf.Max(.35f, interactionRadius)
             : Vector3.Distance(player.position, transform.position) <= interactionRadius);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -43,7 +45,7 @@ public sealed class VenusStructureDoor : MonoBehaviour
     void OnDisable() { doors.Remove(this); }
     void Update()
     {
-        FindPlayer();
+        if(CampaignFlow26.ModalOpen)return;FindPlayer();
         bool near = IsAvailable && Nearest() == this;
         if (buttonRenderer)
         {
@@ -81,11 +83,10 @@ public sealed class VenusStructureDoor : MonoBehaviour
         if (!IsAvailable || Nearest() != this) return false;
         if (!Application.CanStreamedLevelBeLoaded(destinationScene))
         { Debug.LogError("Entrada de " + structureName + ": cena indisponivel: " + destinationScene, this); return false; }
-        transitioning = true; pendingScene = destinationScene; pendingMarker = arrivalMarker;
+        VenusPatch30.Remember(this);transitioning = true; pendingScene = destinationScene; pendingMarker = arrivalMarker;
         Time.timeScale = 1;
         PlayerPrefs.SetString("ProximaCena", destinationScene);
-        if (liftGate) StartCoroutine(LiftAndEnter());
-        else LoadDestination();
+        VenusTunnelFade.Begin(Application.CanStreamedLevelBeLoaded("Loading") ? "Loading" : destinationScene);
 
         return true;
     }
@@ -102,25 +103,23 @@ public sealed class VenusStructureDoor : MonoBehaviour
         Vector3 saved=player?player.position:Vector3.zero,cp=camera?camera.transform.position:Vector3.zero;Quaternion cr=camera?camera.transform.rotation:Quaternion.identity,pr=player?player.rotation:Quaternion.identity;
         Vector3 closed=liftGate?liftGate.localPosition:Vector3.zero;
         try {
-            if(walkingEntrance&&player){if(mover){mover.ResetInteractionLocomotion();mover.enabled=false;}if(input)input.enabled=false;if(cc)cc.enabled=false;if(follow)follow.enabled=false;
-                var direction=Vector3.ProjectOnPlane(walkingEntrance.position-player.position,Vector3.up).normalized;
+            if(player){if(animator)animator.SetFloat("Speed",0);if(mover){mover.ResetInteractionLocomotion();mover.enabled=false;}if(input)input.enabled=false;if(cc)cc.enabled=false;if(follow)follow.enabled=false;
+                var direction=Vector3.ProjectOnPlane((walkingEntrance?walkingEntrance.position:player.position+player.forward)-player.position,Vector3.up).normalized;
                 if(camera){camera.transform.position=player.position-direction*4+Vector3.up*2.1f;camera.transform.LookAt(player.position+direction*1.6f+Vector3.up*1.2f);}
             }
             for(float t=0;t<1.25f;t+=Time.unscaledDeltaTime){if(liftGate)liftGate.localPosition=closed+Vector3.up*gateTravel*Mathf.SmoothStep(0,1,t/1.25f);yield return null;}
             if(liftGate)liftGate.localPosition=closed+Vector3.up*gateTravel;
-            if(walkingEntrance&&player){var end=walkingEntrance.position;end.y=player.position.y;var direction=(end-player.position).normalized;var rotation=Quaternion.LookRotation(direction);float distance=Vector3.Distance(player.position,end);float duration=distance/1.7f;var start=player.position;
-                if(animator){animator.SetBool("Grounded",true);animator.SetBool("Jump",false);animator.SetBool("FreeFall",false);animator.SetFloat("MotionSpeed",1);animator.SetFloat("Speed",1.7f);}
-                for(float t=0;t<duration;t+=Time.unscaledDeltaTime){player.position=Vector3.Lerp(start,end,t/duration);player.rotation=Quaternion.Slerp(player.rotation,rotation,Time.unscaledDeltaTime*10);if(animator)animator.SetFloat("Speed",1.7f);yield return null;}player.position=end;
-            }
+            if(walkingEntrance&&player) yield return VenusEntranceWalk23.Walk(player,animator,liftGate,walkingEntrance);
             if(load)LoadDestination();
         }finally{if(!load){if(player)player.SetPositionAndRotation(saved,pr);if(liftGate)liftGate.localPosition=closed;if(camera)camera.transform.SetPositionAndRotation(cp,cr);if(mover)mover.enabled=me;if(cc)cc.enabled=ce;if(input)input.enabled=ie;if(follow)follow.enabled=fe;if(animator)animator.SetFloat("Speed",0);}}
     }
     private void LoadDestination() =>
-        VenusTunnelFade.Begin(Application.CanStreamedLevelBeLoaded("Loading") ? "Loading" : destinationScene);
+        SceneManager.LoadScene(Application.CanStreamedLevelBeLoaded("Loading") ? "Loading" : destinationScene);
 
     static void Arrive(Scene scene, LoadSceneMode mode)
     {
         if (mode == LoadSceneMode.Additive || scene.name == "Loading") return;
+        if (VenusCoreSequence19.IsCinematic) { transitioning=false; pendingScene=pendingMarker=null; return; }
         transitioning = false;
         bool fromPassage = scene.name == pendingScene;
         var shot = VenusStructureArrival.GetIntro(scene.name);
@@ -140,7 +139,7 @@ public sealed class VenusStructureDoor : MonoBehaviour
     }
     void OnGUI()
     {
-        if (!IsAvailable || Nearest() != this) return;
+        if (Event.current.type != EventType.Repaint || !IsAvailable || Nearest() != this) return;
         float scale = Mathf.Clamp(Screen.height / 900f, .7f, 1.4f) * GamePreferences.TextMultiplier;
         float width = Mathf.Min(540 * scale, Screen.width - 24);
         var rect = new Rect((Screen.width - width) / 2, Screen.height - 116 * scale, width, 66 * scale);

@@ -17,6 +17,7 @@ public sealed class Terra2GateDisintegration : MonoBehaviour
     SimpleFollowCamera follow;
     Terra2CameraCollision collision;
     Vector3 cameraPosition, gatePosition;
+    Transform[] movingParts; Vector3[] partPositions, partScales; float[] partHeights;
     Quaternion cameraRotation;
     bool moveEnabled, followEnabled, collisionEnabled;
     GameObject caption;
@@ -61,6 +62,10 @@ public sealed class Terra2GateDisintegration : MonoBehaviour
             CaptureView();
         }
 
+        movingParts = System.Array.ConvertAll(renderers, r => r.transform);
+        partPositions = System.Array.ConvertAll(movingParts, t => t.position);
+        partScales = System.Array.ConvertAll(movingParts, t => t.localScale);
+        partHeights = System.Array.ConvertAll(renderers, r => r.bounds.size.y);
         const float duration = 3.4f;
         float elapsed = 0;
         while (elapsed < duration)
@@ -70,7 +75,8 @@ public sealed class Terra2GateDisintegration : MonoBehaviour
                 elapsed = duration;
 
             Progress = Mathf.InverseLerp(.55f, 2.15f, elapsed);
-            transform.position = gatePosition - Vector3.up * ((bounds.size.y + .65f) * Smooth(Progress));
+            float retract = Smooth(Progress);
+            for(int i=0;i<movingParts.Length;i++) { movingParts[i].position=partPositions[i]+Vector3.up*(partHeights[i]*retract*.5f); movingParts[i].localScale=Vector3.Scale(partScales[i],new Vector3(1,Mathf.Max(.001f,1-retract),1)); }
             if (shotCamera)
             {
                 Vector3 position = Vector3.Lerp(cameraPosition, viewPosition, Smooth(elapsed / .65f));
@@ -147,7 +153,7 @@ public sealed class Terra2GateDisintegration : MonoBehaviour
         if (IsOpening)
         {
             StopAllCoroutines();
-            transform.position = gatePosition;
+            transform.position = gatePosition; if(movingParts!=null) for(int i=0;i<movingParts.Length;i++) if(movingParts[i]) { movingParts[i].position=partPositions[i];movingParts[i].localScale=partScales[i]; }
             IsOpening = false;
             Progress = 0;
         }

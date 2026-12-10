@@ -20,12 +20,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/FaseVenus.unity
     guid: 04cfd0ea1cd36a34ea0e236b4fd2d17a
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/FaseTerra.unity
     guid: 09ca2b7753ba8b74db2da425b069433a
   - enabled: 1
-    path: Assets/Scenes/FaseTerra2.unity
-    guid: 92f1ad5692d239748b0f7283a1c3f15a
+    path: Assets/Scenes/TerraCorrigida.unity
+    guid: 3f3f15d3931c46e18fbe24cc7e5756b1
   - enabled: 1
     path: Assets/Scenes/FaseJupiter.unity
     guid: 79930df4a77ac6343b52944152552ca8
@@ -47,5 +47,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/FaseMarte.unity
     guid: 99aaa20beb3452af8eb2ec19d35760c1
+  - enabled: 1
+    path: Assets/Scenes/Level Boss.unity
+    guid: 1e894203267a40dc807459b031fb39fa
+  - enabled: 1
+    path: Assets/Scenes/Jupiter_Arena.unity
+    guid: c96fa0631c7d7cc498f5932c6fb60f8d
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

@@ -74,16 +74,16 @@ public class Portal : MonoBehaviour
 
     private void Update()
     {
-        if (carregando || lobbyLeaving || Time.timeScale <= 0 || string.IsNullOrWhiteSpace(nomeDaCena)) return;
+        if (CampaignFlow26.ModalOpen || carregando || lobbyLeaving || Time.timeScale <= 0 || string.IsNullOrWhiteSpace(nomeDaCena)) return;
         if (!exigirTeclaE && (LobbyOpening.IsActive || LobbyReturnArrival.IsActive)) return;
-        if (!exigirTeclaE && !Application.CanStreamedLevelBeLoaded(nomeDaCena)) return;
+        if (!exigirTeclaE && !Application.CanStreamedLevelBeLoaded(nomeDaCena) && !CampaignFlow26.IsFinalPortal(this)) return;
         if (JogadorNaEntrada() && (!exigirTeclaE || (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)))
             Entrar();
     }
 
     private void OnGUI()
     {
-        if (!exigirTeclaE || carregando || Time.timeScale <= 0 || !JogadorNaEntrada()) return;
+        if (CampaignFlow26.ModalOpen || !exigirTeclaE || carregando || Time.timeScale <= 0 || !JogadorNaEntrada()) return;
         float scale = Mathf.Clamp(Screen.height / 900f, .65f, 1.5f) * GamePreferences.TextMultiplier;
         float width = Mathf.Min(440 * scale, Screen.width - 40);
         var rect = new Rect((Screen.width - width) / 2, Screen.height - 105 * scale, width, 55 * scale);
@@ -99,6 +99,7 @@ public class Portal : MonoBehaviour
     private void Entrar()
     {
         if (carregando || lastPortalFrame == Time.frameCount || LobbyReturnArrival.IsActive || string.IsNullOrWhiteSpace(nomeDaCena)) return;
+        if (!CampaignFlow26.TryRoute(this,out string campaignTarget)) return; nomeDaCena=campaignTarget;
         if (string.IsNullOrWhiteSpace(nomeDaCena) || !Application.CanStreamedLevelBeLoaded(nomeDaCena) || !Application.CanStreamedLevelBeLoaded(cenaLoading))
         {
             Debug.LogError("Portal: confira as cenas de destino e Loading na lista de cenas.", this);
@@ -228,6 +229,7 @@ public class Portal : MonoBehaviour
     void CarregarDestino()
     {
         if (nomeDaCena == "Lobby") LobbyReturnArrival.PrepareReturn(gameObject.scene.name);
+        else if (gameObject.scene.name == "Lobby") Terra2IntroCutscene.PrepareLobbyArrival(this, nomeDaCena);
         if (gameObject.scene.name == "Lobby")
         {
             var player = GameObject.FindGameObjectWithTag("Player");

@@ -68,11 +68,12 @@ public sealed class GamePreferences : MonoBehaviour
                 camera.farClipPlane = Mathf.Max(camera.farClipPlane, 1000f);
         }
         PortalAccessibility.AddMarkers(scene);
+        AccessibleTextSize.Refresh();
     }
     void LateUpdate()
     {
         if(Time.unscaledTime<cameraCheck) return;
-        cameraCheck=Time.unscaledTime+(SceneManager.GetActiveScene().name=="Lobby"?1.5f:.5f); ConfigureCameras(); UpdateFilter(); AccessibleTextSize.Refresh();
+        cameraCheck=Time.unscaledTime+(SceneManager.GetActiveScene().name=="Lobby"?1.5f:.5f); ConfigureCameras(); UpdateFilter();
     }
     void ConfigureCameras()
     {
